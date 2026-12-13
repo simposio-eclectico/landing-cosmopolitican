@@ -58,7 +58,12 @@ export const MENU_SECTION_DESCRIPTIONS: Record<MenuSection, string> = {
 		"Testimonios, análisis y reflexiones de quienes disputan el poder desde la lucha social y política.",
 };
 
-export const TOP_NAV_MENU_SECTIONS = MENU_SECTIONS.map((section) => ({
+// Secciones válidas en el contenido pero ocultas en la barra de navegación.
+const HIDDEN_NAV_SECTIONS: readonly MenuSection[] = ["horoscopo"];
+
+export const TOP_NAV_MENU_SECTIONS = MENU_SECTIONS.filter(
+	(section) => !HIDDEN_NAV_SECTIONS.includes(section),
+).map((section) => ({
 	slug: section,
 	label: MENU_SECTION_LABELS[section],
 	href: `/revista/seccion/${section}`,

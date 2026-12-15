@@ -5,7 +5,9 @@ description: >-
   ZIP (usando scripts/import-articulo.mjs en la raíz del repo, con soporte de
   descompresión automática y symlinks opcionales). Usar cuando el usuario pida
   importar/agregar un artículo a la revista y entregue un .zip o carpeta de
-  salida generada con docs/prompt-articulos.md.
+  salida generada con docs/prompt-articulos.md. También cuando entregue una
+  URL de YouTube: crea un artículo de video (format: "video") con la
+  descripción tomada de YouTube.
 ---
 
 # Importar artículo a Cosmopolitican (Claude)
@@ -58,6 +60,30 @@ node scripts/import-articulo.mjs --source ... --use-symlinks
 ```
 
 Crea links a imágenes en lugar de copiar. Útil durante iteración; fallback automático a copia si los symlinks no funcionan.
+
+## Artículo de video desde una URL de YouTube
+
+Si el usuario entrega una **URL de YouTube** (`youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`) en vez de un ZIP o carpeta, se crea un **artículo de video** con la misma estructura que `src/content/revista/entrevistas/en-el-supermercado-el-sueldo-no-alcanza.mdx`:
+
+```bash
+node scripts/import-articulo.mjs --source "https://www.youtube.com/watch?v=ID" --dry-run   # previsualiza
+node scripts/import-articulo.mjs --source "https://www.youtube.com/watch?v=ID"
+node scripts/import-articulo.mjs --source "https://youtu.be/ID" --menu-section podcast --author "Nombre" --pub-date 2026-12-15
+```
+
+Opciones opcionales: `--menu-section` (default `entrevistas`), `--title`, `--author`, `--pub-date`, `--slug`, `--force`, `--dry-run`.
+
+Qué hace (script `scripts/import-video-youtube.mjs`, sin API key):
+- Lee la página pública del video y toma **título, canal, duración, fecha de publicación, keywords y la descripción de YouTube**.
+- Genera `src/content/revista/{menuSection}/{slug}.mdx` con `format: "video"`, `category: "Contenido audiovisual"`, `duration` (`"39 min"`) y `videoUrl` (URL de YouTube; se embebe por iframe, no pasa por `optimize:videos`).
+- `summary` = primer párrafo de la descripción de YouTube; el **cuerpo del MDX = la descripción completa** (párrafos verbatim, solo se escapan `{ } <` para MDX). No se inventa ni reescribe texto.
+- Descarga la miniatura a `src/assets/revista/imagenes/{slug}/portada.jpg` como `image` (con `imageAlt` genérico «Miniatura del video …»).
+- `author` por defecto es el **nombre del canal**; `pubDate` por defecto es la fecha de publicación en YouTube.
+
+Después de importar:
+1. Revisar con el usuario `author` (p. ej. el entrevistador en vez del canal), `pubDate`, `menuSection` y el `summary`; corregir en el MDX si hace falta.
+2. `transcriptionFragments` (citas con `time: "2:40"`) **no se generan**: agregarlos solo si el usuario entrega las citas.
+3. Correr `pnpm validate:images` y `pnpm build`.
 
 ## Después de importar
 

@@ -9,6 +9,8 @@
  * Uso:
  *   node scripts/import-articulo.mjs --source "~/Downloads/articulo.zip" [--use-symlinks] [--dry-run]
  *   node scripts/import-articulo.mjs --source "~/Downloads/Nombre carpeta" [--map imagenes.json] [--dry-run]
+ *   node scripts/import-articulo.mjs --source "https://www.youtube.com/watch?v=ID" [--menu-section entrevistas] [--dry-run]
+ *     (URL de YouTube → artículo de video; ver scripts/import-video-youtube.mjs)
  */
 
 import {
@@ -514,8 +516,16 @@ process.on("SIGINT", () => {
 });
 
 try {
-	const options = parseArgs(process.argv.slice(2));
-	importArticle(options);
+	const argv = process.argv.slice(2);
+	const sourceArg = argv[argv.indexOf("--source") + 1] ?? "";
+	const youtube = await import("./import-video-youtube.mjs");
+
+	if (youtube.isYoutubeUrl(sourceArg)) {
+		// URL de YouTube → artículo de video (descripción tomada de YouTube)
+		await youtube.importYoutubeVideo(youtube.parseArgs(argv));
+	} else {
+		importArticle(parseArgs(argv));
+	}
 } catch (error) {
 	console.error(`✗ ${error.message}`);
 	cleanup();

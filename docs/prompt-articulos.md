@@ -410,7 +410,7 @@ transcriptionFragments:
 |------|---------|
 | Reportaje completo | `src/content/revista/reportajes/modo-avion.mdx` |
 | Columna corta | `src/content/revista/columnas/nadie-sabe-para-quien-trabaja.mdx` |
-| Entrevista video | `src/content/revista/entrevista/en-el-supermercado-el-sueldo-no-alcanza.mdx` |
+| Entrevista video | `src/content/revista/entrevistas/en-el-supermercado-el-sueldo-no-alcanza.mdx` |
 | Podcast + Spotify | `src/content/revista/reportajes/la-deuda-que-nos-ensenaron-a-deber.mdx` |
 
 ---
